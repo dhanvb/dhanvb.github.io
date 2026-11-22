@@ -1,7 +1,7 @@
 ---
 title: "Enterprise Platform Reference Architecture"
 date: 2026-10-11
-last_modified_at: 2026-11-12
+last_modified_at: 2026-11-21
 layout: single
 classes: wide
 author_profile: false
@@ -592,6 +592,233 @@ These capabilities require separate implementation and operational evidence.
 
 [Designing Capacity Admission and Resource Governance for Enterprise Platforms]({{ '/posts/policy-based-platform-consumption-and-capacity-admission/' | relative_url }})
 
+
+### A05: Enterprise Software Delivery and Release Governance
+
+**Status: Architecture documented and locally validated. GitHub Actions execution evidence remains to be recorded. Production release authorization and deployment integration are not implemented.**
+
+The fifth architecture milestone investigates how an enterprise should govern software releases across development, staging and production environments.
+
+It addresses a question frequently hidden behind successful CI/CD pipelines:
+
+**How can an enterprise establish that a production deployment contains the intended software artifact, that the release satisfies applicable evidence requirements, that its deployment has been independently authorized, and that the runtime actually reached the expected state?**
+
+Building an application, running tests and publishing a container image are necessary steps in software delivery.
+
+They are not sufficient proof that the resulting software is authorized for production.
+
+A conventional deployment pipeline can report success while important questions remain unresolved:
+
+- Was the artifact deployed to production the same artifact tested in staging?
+- Can a mutable container tag resolve to different content after validation?
+- Is the release linked to the exact source revision and build execution?
+- Are the supplied build and test results authentic?
+- Has an authorized identity approved the production change?
+- Does approval apply to the exact artifact and configuration being deployed?
+- Can a build pipeline bypass promotion controls through direct production credentials?
+- Did the deployment reconciler apply the intended state?
+- Is the running application healthy?
+
+A05 separates these concerns into explicit architecture components, contracts and trust boundaries.
+
+#### Relationship to Previous Milestones
+
+A05 builds directly on A03 and A04.
+
+**A03: Application Onboarding**
+
+Establishes the declarative interface through which an application team describes ownership, workload requirements, environment, networking, data classification and operational expectations.
+
+**A04: Platform Consumption**
+
+Establishes resource-demand calculations, team entitlements and environment capacity eligibility. It also separates an eligible capacity assessment from authorization and committed reservations.
+
+**A05: Software Delivery**
+
+Adds release identity, build evidence references, promotion requests, environment-specific policy evaluation, independent authorization boundaries, desired-state deployment and runtime verification.
+
+The important distinction is:
+
+**A valid application declaration is not deployment authorization. Capacity eligibility is not a reservation. A successful software build is not an approved production release.**
+
+Each stage provides information needed by the next stage without automatically granting additional privileges.
+
+#### Release Identity and Artifact Governance
+
+A05 selects immutable artifact identity as a foundational delivery requirement.
+
+A release is associated with:
+
+- Application and release identifiers
+- Source repository and revision
+- Build execution identity
+- Digest-pinned artifact reference
+- Validation evidence references
+- Creation timestamp
+
+A mutable image tag is not sufficient as the authoritative production artifact reference.
+
+The preferred architecture is to build an artifact once and promote that exact digest across environments.
+
+Environment-specific configuration is independently versioned and governed.
+
+This design is recorded in **ADR-008: Immutable Release Artifact Identity**.
+
+#### Promotion, Authorization and Deployment Boundaries
+
+A05 separates six responsibilities:
+
+| Responsibility | Architectural Purpose |
+|---|---|
+| Release Registry | Associate source, build, artifact identity and evidence references |
+| Evidence Verification | Independently validate artifact and build evidence |
+| Promotion Policy Evaluation | Assess release and environment policy requirements |
+| Authorization Service | Authenticate and authorize production changes |
+| Desired-State Governance | Control changes to deployment configuration |
+| Deployment and Runtime Verification | Apply authorized state and verify the observed result |
+
+These responsibilities must not be treated as interchangeable.
+
+A successful unit test cannot authorize production deployment.
+
+An application-supplied approver field cannot prove identity or authorization.
+
+A successful GitOps synchronization cannot independently establish application readiness.
+
+**ADR-009: Separate Promotion Eligibility, Authorization and Deployment** establishes these architectural boundaries.
+
+#### Executable Reference Contracts
+
+The A05 repository introduces three machine-readable contracts.
+
+**ReleaseRecord**
+
+Associates source revision, build execution, artifact digest and evidence references with a particular release candidate.
+
+**PromotionRequest**
+
+Identifies the proposed release, artifact digest, target environment, deployment configuration revision, onboarding declaration identity, requesting principal and policy version.
+
+**PromotionDecision**
+
+Records a deterministic advisory result, including the assessed release identity, environment, configuration revision, policy version and reason codes.
+
+The contracts use JSON Schema Draft 2020-12.
+
+An offline Python evaluator checks selected relationships among the release, promotion request and existing A03 declaration.
+
+The evaluator applies illustrative evidence requirements according to the requested environment:
+
+| Environment | Required Declared Evidence |
+|---|---|
+| Development | Unit tests |
+| Staging | Unit tests and integration tests |
+| Production | Unit tests, integration tests and staging verification |
+
+The evaluator also detects selected inconsistencies involving release IDs, application IDs, artifact digests, onboarding revisions, declaration digests and target environments.
+
+Importantly, the evaluator does not authenticate external evidence or grant deployment permissions.
+
+Its `eligible` outcome means that the supplied metadata satisfies the selected offline demonstration rules.
+
+#### Negative Testing and Validation
+
+A05 includes positive and negative test scenarios.
+
+Examples include:
+
+- Matching release and promotion identities
+- Artifact digest mismatches
+- Mutable image reference rejection
+- Incorrect application and release identifiers
+- Modified A03 declaration digests
+- Missing required test evidence
+- Failed evidence claims
+- Duplicate evidence types
+- Unsupported policy versions
+- Unrecognized approval fields
+- Development, staging and production policy differences
+
+Local validation completed against the submitted reference files.
+
+| Validation | Local Result |
+|---|---|
+| A05 contract and policy tests | 16 passed |
+| A02–A05 repository consistency tests | 18 passed |
+| A03 onboarding contract regression | 12 passed |
+| A04 capacity evaluation regression | 13 passed |
+| Generated Graphviz SVG presence | Confirmed |
+
+**Total: 59 Python test executions passed locally.**
+
+These results demonstrate selected static contract and policy behavior.
+
+The successful GitHub Actions workflow execution must be separately verified and recorded before CI validation is described as complete.
+
+#### Architecture Diagram
+
+![Enterprise Software Delivery and Release Governance]({{ '/assets/images/a05-release-promotion.svg' | relative_url }})
+
+The diagram separates application-controlled inputs, offline promotion assessment and future trusted production controls.
+
+It makes the non-implemented integration boundaries visible rather than representing them as deployed security services.
+
+#### Repository Evidence
+
+| Artifact | Purpose |
+|---|---|
+| [ARC-009: Software Delivery Architecture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/architecture/09-enterprise-software-delivery.md) | Defines delivery goals, requirements, scope and architectural boundaries |
+| [HLD-004: Software Delivery Design](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/hld/HLD-004-software-delivery.md) | Documents components, interfaces, trust boundaries and failure behavior |
+| [Software Delivery Diagram](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/assets/diagrams/svg/06-release-promotion.svg) | Visualizes software release and promotion boundaries |
+| [ADR-008](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-008-release-artifact-identity.md) | Establishes immutable artifact identity and promotion semantics |
+| [ADR-009](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-009-promotion-and-authorization.md) | Separates release assessment, authorization and deployment |
+| [Release Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/delivery/release.schema.json) | Defines software release identity and evidence references |
+| [Promotion Request Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/delivery/promotion-request.schema.json) | Defines the proposed target environment and release binding |
+| [Decision Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/delivery/decision.schema.json) | Defines versioned advisory promotion outcomes |
+| [Python Evaluator](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/delivery/evaluate.py) | Implements selected offline consistency checks |
+| [Contract Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/delivery/test_delivery.py) | Exercises positive and negative scenarios |
+| [Requirements Traceability](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/delivery-traceability.csv) | Maps A05 architectural requirements to verification evidence |
+| [Risk Register](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/delivery-risk-register.csv) | Documents release-governance risks and mitigations |
+| [Validation Report](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/reports/A05-validation.md) | Records validation scope and outstanding verification |
+| [A05 Evidence Index](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A05.md) | Consolidates the technical evidence |
+
+#### What A05 Demonstrates
+
+This milestone demonstrates the ability to:
+
+1. Design an enterprise release-governance architecture independently of particular CI/CD or GitOps products.
+2. Establish immutable artifact identity and source-to-release traceability.
+3. Define machine-readable release and promotion interfaces.
+4. Separate release eligibility from authenticated production authorization.
+5. Model policy differences across deployment environments.
+6. Identify trust boundaries between application pipelines and platform-controlled systems.
+7. Implement and test selected deterministic promotion rules.
+8. Document traceability, negative scenarios, architectural risks and verification gaps.
+9. Integrate software delivery with earlier onboarding and consumption architecture.
+
+#### Evidence Limitations
+
+A05 is an architecture and offline-validation milestone.
+
+It does not demonstrate:
+
+- Actual controlled application builds
+- Registry artifact existence or immutability
+- Independently verified software provenance
+- Cryptographically authenticated attestations
+- Trusted test evidence retrieval
+- Enterprise identity and production approval integration
+- Separation-of-duties enforcement
+- Protected production GitOps deployment
+- Observed application readiness
+- Tested deployment rollback or recovery
+
+These capabilities remain implementation and operational verification requirements.
+
+#### Technical Article
+
+[Designing Enterprise Software Delivery Beyond CI/CD Pipelines]({{ '/posts/enterprise-software-delivery-and-release-governance/' | relative_url }})
+
 ---
 
 ## Future Architecture Scope
@@ -600,30 +827,29 @@ The reference architecture will continue to evolve through additional technical 
 
 Planned subjects include:
 
-- Enterprise software delivery architecture
-- Software supply-chain security
-- GitOps and environment promotion
+- Software supply-chain security and independently verified attestations
+- GitOps implementation and controlled environment promotion
+- Enterprise identity and production change authorization
+- Runtime security and policy enforcement
 - Observability, service-level objectives and incident response
-- Platform operations, auditability and lifecycle management
+- Platform operations, auditability, recovery and lifecycle management
 
-These topics build on the architectural foundations established by A01 through A04, including platform capabilities, onboarding contracts, resource-consumption governance and traceable architecture decisions.
+These topics build on the architectural foundations established by A01 through A05, including platform capabilities, application onboarding, resource-consumption governance and enterprise software delivery.
 
 The objective is to develop a connected body of architecture, implementation and operational evidence rather than isolated demonstrations of individual tools.
 
 ---
 
-## What This Project Demonstrates
-
-The architecture milestones completed so far demonstrate:
-
-1. **Enterprise platform design:** Establishing platform boundaries and long-lived capabilities independently of individual products.
-2. **Requirements engineering:** Translating platform needs into documented requirements, contracts and acceptance criteria.
+1. **Enterprise platform design:** Establishing long-lived platform capabilities and responsibilities independently of individual infrastructure products.
+2. **Requirements engineering:** Translating platform needs into documented requirements, technical contracts and verification criteria.
 3. **Architectural decision-making:** Comparing alternatives and recording rationale, consequences and trade-offs.
-4. **Platform consumption and capacity governance:** Defining how application teams request platform capabilities, how resource demand is evaluated against entitlements and infrastructure headroom, and why eligibility must remain separate from authorization and committed allocation.
-5. **Security architecture:** Separating tenant isolation, policy evaluation, authorization and runtime enforcement concerns.
-6. **Traceability and governance:** Connecting requirements to decisions, risks, verification methods and evidence.
-7. **Automation and validation:** Building executable static checks and integrating them into GitHub Actions.
-8. **Engineering accountability:** Explicitly distinguishing proposed architecture from implemented and observed behavior.
+4. **Application onboarding:** Defining declarative interfaces between development teams and platform engineering.
+5. **Resource governance:** Separating declared resource demand, team entitlements, capacity eligibility, committed allocation and runtime enforcement.
+6. **Enterprise software delivery:** Establishing immutable artifact identities, release records, promotion contracts and controlled environment transitions.
+7. **Security and authorization architecture:** Separating application-controlled metadata, policy assessment, trusted evidence, independent authorization and privileged deployment.
+8. **Traceability and governance:** Connecting architectural requirements to decisions, technical contracts, risks, verification methods and supporting evidence.
+9. **Automation and validation:** Implementing executable offline policy demonstrators, negative tests and GitHub Actions validation workflows.
+10. **Engineering accountability:** Explicitly distinguishing architectural design, static verification, implemented capabilities and observed production behavior.
 
 The project emphasizes engineering reasoning, reviewable artifacts and reproducible evidence over product-specific demonstrations alone.
 

@@ -137,18 +137,23 @@ The engineering evidence includes:
 
 ### Featured Project: Enterprise Platform Reference Architecture
 
-An evolving engineering project exploring the architecture, implementation, and operation of a long-lived enterprise application platform.
-
 The published architecture milestones include:
 
-**A01:** Long-lived enterprise platform design  
-**A02:** Capability-driven platform evaluation  
-**A03:** Application onboarding contracts and platform governance  
-**A04:** Resource admission, entitlement governance, and capacity evaluation
+**A01:** Long-lived enterprise platform architecture and design principles  
+**A02:** Capability-driven platform requirements and technology evaluation  
+**A03:** Declarative application onboarding contracts and platform governance  
+**A04:** Resource admission, team entitlements and capacity governance  
+**A05:** Immutable software release identity, environment promotion and deployment authorization boundaries
 
-The current milestones primarily establish architecture and static validation evidence. Runtime implementations and operational testing are documented separately as they become available.
+Together, these milestones establish a connected architectural model covering platform capabilities, application onboarding, resource consumption and governed software delivery.
+
+The project includes technical specifications, high-level designs, architecture decision records, machine-readable contracts, Python reference implementations, negative tests, requirements traceability and supporting validation evidence.
+
+The current milestones primarily demonstrate architecture and offline validation. Production authorization, delivery-controller integration and operational behavior are separate implementation milestones.
 
 [Explore the Enterprise Platform Reference Architecture](/projects/enterprise-platform-reference-architecture/)
+
+[Read the Software Delivery and Release Governance Case Study](/posts/enterprise-software-delivery-and-release-governance/)
 
 [View All Engineering Projects](/projects/)
 
