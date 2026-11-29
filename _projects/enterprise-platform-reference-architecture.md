@@ -1,7 +1,7 @@
 ---
 title: "Enterprise Platform Reference Architecture"
 date: 2026-10-11
-last_modified_at: 2026-11-21
+last_modified_at: 2026-11-29
 layout: single
 classes: wide
 author_profile: false
@@ -821,37 +821,330 @@ These capabilities remain implementation and operational verification requiremen
 
 ---
 
-## Future Architecture Scope
+### A06: Runtime Workload Governance and Orchestration
 
-The reference architecture will continue to evolve through additional technical milestones.
+**Status: Architecture documented and locally validated. Production runtime enforcement, authenticated authorization, infrastructure placement and runtime verification remain implementation requirements. Remote GitHub Actions execution evidence must be independently verified.**
 
-Planned subjects include:
+The sixth architecture milestone investigates how an enterprise should govern workload execution after application onboarding, resource assessment and software release governance.
 
-- Software supply-chain security and independently verified attestations
-- GitOps implementation and controlled environment promotion
-- Enterprise identity and production change authorization
-- Runtime security and policy enforcement
-- Observability, service-level objectives and incident response
-- Platform operations, auditability, recovery and lifecycle management
+The central architectural question is:
 
-These topics build on the architectural foundations established by A01 through A05, including platform capabilities, application onboarding, resource-consumption governance and enterprise software delivery.
+**How can an enterprise ensure that an authorized application executes within mandatory resource, identity, security, isolation and placement boundaries, while continuously maintaining and verifying its intended runtime state?**
 
-The objective is to develop a connected body of architecture, implementation and operational evidence rather than isolated demonstrations of individual tools.
+A workload may satisfy application onboarding, capacity eligibility and release promotion requirements while still violating mandatory runtime security controls.
+
+For example:
+
+- The workload requests privileged execution.
+- The workload attempts to access host resources.
+- The workload requests more replicas than were declared.
+- The workload references an unexpected artifact.
+- The workload uses an unauthorized execution identity.
+- The workload requests infrastructure outside its permitted isolation boundary.
+- The observed configuration differs from authorized desired state.
+- The application is running but fails readiness verification.
+
+A06 establishes runtime governance as an independent architectural responsibility.
+
+#### Relationship to Previous Milestones
+
+A06 builds directly on A03, A04 and A05.
+
+| Milestone | Architectural Responsibility |
+|---|---|
+| A03: Application Onboarding | Application identity, ownership and declared requirements |
+| A04: Platform Consumption | Resource-demand assessment, entitlements and capacity eligibility |
+| A05: Software Delivery | Immutable release identity, promotion assessment and authorization boundaries |
+| A06: Runtime Governance | Execution policy, admission, placement, reconciliation and runtime verification |
+
+The architecture deliberately separates these responsibilities.
+
+**A valid application declaration is not deployment authorization. Capacity eligibility is not committed allocation. Release eligibility is not runtime admission. A running workload is not necessarily a healthy application.**
+
+#### Independent Runtime Admission
+
+A06 introduces an independent runtime admission boundary.
+
+The proposed production admission architecture must establish:
+
+- Application identity and ownership.
+- Target environment.
+- Authenticated deployment authorization.
+- Immutable artifact and configuration identity.
+- Applicable committed resource allocation.
+- Mandatory runtime policy compliance.
+- Authorized workload identity.
+- Permitted isolation and placement requirements.
+
+Mandatory controls must fail closed for new unauthorized execution requests.
+
+The architecture separates early advisory policy assessment from actual runtime enforcement.
+
+This decision is documented in **ADR-010: Independent Runtime Admission and Policy Enforcement**.
+
+#### Risk-Based Isolation and Workload Placement
+
+The architecture defines three abstract workload isolation classes.
+
+| Isolation Class | Architectural Intent |
+|---|---|
+| shared-standard | Eligible workloads share infrastructure subject to independently enforced controls |
+| dedicated-pool | Workloads execute on infrastructure assigned to an authorized isolation group |
+| dedicated-environment | Workloads require a separately governed execution boundary |
+
+These classes describe architectural intent rather than verified isolation guarantees.
+
+The placement architecture considers environment eligibility, isolation requirements, available infrastructure, capacity commitments, hardware compatibility, topology requirements and data locality.
+
+Workloads must remain pending when eligible execution infrastructure is unavailable rather than bypassing mandatory placement constraints.
+
+Actual infrastructure selection and isolation enforcement remain future implementation requirements.
+
+#### Continuous Reconciliation and Runtime Verification
+
+A06 maintains a distinction between authorized desired state and observed runtime state.
+
+The proposed architecture requires the platform to:
+
+- Detect unauthorized configuration changes.
+- Correct permitted deviations.
+- Record reconciliation failures.
+- Prevent uncontrolled remediation loops.
+- Protect persistent application data.
+- Escalate failures requiring human intervention.
+- Independently verify observed workload identity, placement and health.
+
+Successful reconciliation is not independent proof of application availability.
+
+This decision is documented in **ADR-011: Policy-Constrained Placement and Continuous Reconciliation**.
+
+#### Executable Reference Contracts
+
+A06 introduces three machine-readable runtime contracts.
+
+**RuntimeWorkload**
+
+Describes proposed workload identity, application ownership, target environment, release artifact identity, configuration revision, resource requirements, execution identity, isolation class, security properties and health configuration.
+
+**RuntimePolicy**
+
+Defines selected environment-specific execution constraints, permitted isolation classes, replica ceilings and security requirements.
+
+**RuntimeDecision**
+
+Records deterministic advisory policy outcomes, reason codes and SHA-256 content digests identifying the evaluated reference documents.
+
+The contracts use JSON Schema Draft 2020-12.
+
+The offline Python evaluator correlates:
+
+- The A03 application onboarding declaration.
+- The A05 promotion request.
+- The proposed A06 runtime workload.
+- The A06 reference runtime policy.
+
+The evaluator validates selected application, release, configuration, resource, identity, isolation, security and health declaration requirements.
+
+It does not authenticate supplied documents, reserve infrastructure capacity, enforce actual admission or establish runtime health.
+
+#### Reference Policy Evaluation
+
+The reference example extends the existing orders-api application.
+
+The application declaration permits two replicas with defined per-replica CPU and memory requests and limits.
+
+The illustrative production runtime policy permits a maximum of ten replicas.
+
+The workload must remain within both boundaries.
+
+| Scenario | Expected Advisory Result |
+|---|---|
+| Two replicas with matching resource and security declarations | Eligible |
+| Three replicas exceeding the application declaration | Denied |
+| Privileged execution requested | Denied |
+| Artifact digest differs from the promotion request | Denied |
+| Unexpected workload execution identity | Denied |
+| Disallowed isolation class | Denied |
+| Missing mandatory security properties | Evaluation failure |
+
+An eligible outcome does not establish production deployment authorization.
+
+#### Architecture Diagram
+
+![Enterprise Runtime Workload Governance]({{ '/assets/images/a06-runtime-governance.svg' | relative_url }})
+
+The diagram establishes logical responsibilities for application and release records, deployment authority, committed capacity, trusted runtime policy, workload admission, infrastructure placement, reconciliation and operational evidence.
+
+The offline evaluator models selected admission policy rules without implementing a production enforcement system.
+
+#### Negative Testing and Local Validation
+
+A06 includes positive and negative tests covering:
+
+- Application and team identity binding.
+- Target environment consistency.
+- Application declaration revision and digest binding.
+- Release artifact identity.
+- Configuration revision consistency.
+- Replica and resource boundaries.
+- Workload identity naming.
+- Isolation class policy.
+- Privileged execution restrictions.
+- Host resource access restrictions.
+- Non-root execution requirements.
+- Read-only root filesystem requirements.
+- Readiness declaration consistency.
+- Invalid input rejection.
+- Deterministic decision generation.
+- Advisory decision schema invariants.
+
+The following local validation results were observed.
+
+| Validation Suite | Local Result |
+|---|---:|
+| A03 onboarding contract tests | 12 passed |
+| A04 consumption contract tests | 13 passed |
+| A05 delivery contract tests | 16 passed |
+| A06 runtime contract tests | 47 passed |
+| A02-A06 repository consistency tests | 29 passed |
+
+**Total: 117 non-duplicated Python tests passed locally.**
+
+The A06-specific validation includes 47 runtime contract tests and 11 repository validation tests.
+
+The 11 repository tests are included within the 29 repository consistency tests.
+
+The validation also verified the eligible and denied reference fixtures, sixteen architectural requirements, sixteen risk-register entries and the presence of architecture artifacts.
+
+The successful remote GitHub Actions workflow execution should be recorded separately.
+
+These results demonstrate selected static policy behavior and architecture artifact consistency rather than actual production runtime behavior.
+
+#### Repository Evidence
+
+| Artifact | Purpose |
+|---|---|
+| [ARC-010: Runtime Workload Governance](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/architecture/10-runtime-workload-governance.md) | Defines runtime governance requirements, architectural scope and responsibility boundaries |
+| [HLD-005: Governed Runtime Platform](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/hld/HLD-005-runtime-platform.md) | Defines logical components, trust boundaries, admission, placement and reconciliation |
+| [ADR-010: Runtime Admission](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-010-runtime-admission.md) | Establishes independent runtime admission and mandatory policy enforcement |
+| [ADR-011: Placement and Reconciliation](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-011-placement-and-reconciliation.md) | Establishes risk-based isolation, placement constraints and continuous reconciliation |
+| [Runtime Architecture Diagram](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/assets/diagrams/svg/07-runtime-governance.svg) | Visualizes runtime control responsibilities and execution boundaries |
+| [Runtime Contract Documentation](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/README.md) | Documents contract semantics, execution instructions and limitations |
+| [RuntimeWorkload Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/workload.schema.json) | Defines proposed workload execution characteristics |
+| [RuntimePolicy Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/policy.schema.json) | Defines versioned reference execution constraints |
+| [RuntimeDecision Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/decision.schema.json) | Defines deterministic advisory evaluation outcomes |
+| [Python Runtime Evaluator](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/evaluate.py) | Implements selected static runtime policy rules |
+| [Eligible Decision Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/examples/eligible-decision.json) | Demonstrates a compliant reference workload |
+| [Denied Decision Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/examples/denied-decision.json) | Demonstrates privileged execution rejection |
+| [Runtime Contract Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/runtime/test_runtime.py) | Exercises positive and negative policy scenarios |
+| [Requirements Traceability](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/runtime-traceability.csv) | Connects sixteen architectural requirements to verification evidence |
+| [Architectural Risk Register](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/runtime-risk-register.csv) | Documents sixteen runtime governance risks and proposed mitigations |
+| [Repository Validation Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/tests/test_a06.py) | Checks architecture artifact and evidence consistency |
+| [Validation Report](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/reports/A06-validation.md) | Records validation scope, execution results and limitations |
+| [GitHub Actions Workflow](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/.github/workflows/a06-validation.yml) | Defines automated architecture and contract regression validation |
+| [A06 Evidence Index](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A06.md) | Provides a structured index of architecture and executable evidence |
+
+#### Evidence Boundary
+
+A06 demonstrates:
+
+- Documented runtime governance architecture.
+- Independent runtime admission design.
+- Versioned machine-readable runtime contracts.
+- Application and release identity consistency.
+- Executable offline policy assessment.
+- Positive and negative testing.
+- Deterministic decision generation.
+- Requirements traceability and architectural risk governance.
+
+It does not demonstrate:
+
+- Authenticated production deployment authorization.
+- Actual runtime admission enforcement.
+- Atomic resource commitment.
+- Effective infrastructure placement.
+- Verified cross-tenant network or storage isolation.
+- Actual workload identity enforcement.
+- Production reconciliation and drift remediation.
+- Observed application health.
+- Runtime security certification.
+
+These capabilities remain implementation and operational verification requirements.
+
+#### Technical Article
+
+[Designing a Governed Runtime Platform: Beyond Kubernetes Scheduling and Deployment]({{ '/posts/designing-a-governed-runtime-platform/' | relative_url }})
 
 ---
 
-1. **Enterprise platform design:** Establishing long-lived platform capabilities and responsibilities independently of individual infrastructure products.
-2. **Requirements engineering:** Translating platform needs into documented requirements, technical contracts and verification criteria.
-3. **Architectural decision-making:** Comparing alternatives and recording rationale, consequences and trade-offs.
-4. **Application onboarding:** Defining declarative interfaces between development teams and platform engineering.
-5. **Resource governance:** Separating declared resource demand, team entitlements, capacity eligibility, committed allocation and runtime enforcement.
-6. **Enterprise software delivery:** Establishing immutable artifact identities, release records, promotion contracts and controlled environment transitions.
-7. **Security and authorization architecture:** Separating application-controlled metadata, policy assessment, trusted evidence, independent authorization and privileged deployment.
-8. **Traceability and governance:** Connecting architectural requirements to decisions, technical contracts, risks, verification methods and supporting evidence.
-9. **Automation and validation:** Implementing executable offline policy demonstrators, negative tests and GitHub Actions validation workflows.
-10. **Engineering accountability:** Explicitly distinguishing architectural design, static verification, implemented capabilities and observed production behavior.
+## Future Architecture Scope
 
-The project emphasizes engineering reasoning, reviewable artifacts and reproducible evidence over product-specific demonstrations alone.
+The reference architecture will continue to evolve through additional architecture, implementation and operational milestones.
+
+The first six architecture milestones establish a connected foundation covering platform capabilities, technology evaluation, application onboarding, resource consumption, enterprise software delivery and runtime workload governance.
+
+Future engineering work will extend these foundations into independently implemented and operationally verified platform capabilities.
+
+Planned subjects include:
+
+- Enterprise identity, authentication and authorization architecture.
+- Workload identity and secrets lifecycle management.
+- Software supply-chain security and independently verified attestations.
+- Authenticated production change authorization.
+- GitOps implementation and controlled desired-state management.
+- Runtime security policy enforcement and exception governance.
+- Network, storage and tenant isolation.
+- Infrastructure placement and committed capacity enforcement.
+- Observability, service-level objectives and operational reliability.
+- Incident response and failure investigation.
+- Backup, restoration and disaster recovery.
+- Platform upgrades, maintenance and technology lifecycle management.
+- Hardware-aware placement for specialized workloads.
+- Future data processing and AI/ML infrastructure requirements.
+
+The architecture will continue to distinguish documented design, executable static verification, deployed implementation and observed operational behavior.
+
+The objective is to develop a connected body of engineering evidence that demonstrates how enterprise platform requirements can be translated into governed, maintainable and operationally verifiable systems.
+
+---
+
+## Demonstrated Engineering Capabilities
+
+The project demonstrates architectural reasoning and executable reference engineering across the following areas.
+
+1. **Enterprise platform architecture:** Establishing long-lived platform capabilities, responsibilities and trust boundaries independently of individual infrastructure products.
+
+2. **Requirements engineering:** Translating enterprise needs into documented requirements, technical contracts, constraints and verification criteria.
+
+3. **Architectural decision-making:** Evaluating alternatives and recording architectural rationale, consequences, trade-offs and mitigation strategies.
+
+4. **Capability-driven technology evaluation:** Establishing mandatory technology requirements, weighted assessment criteria and reproducible decision methodologies.
+
+5. **Application onboarding:** Defining declarative interfaces between application teams and platform engineering.
+
+6. **Resource and capacity governance:** Separating declared resource demand, team entitlements, capacity eligibility, committed allocation and actual runtime enforcement.
+
+7. **Enterprise software delivery:** Establishing immutable artifact identities, release records, versioned promotion contracts and controlled environment transitions.
+
+8. **Runtime workload governance:** Designing independent runtime admission, resource boundaries, execution security requirements, workload identity and policy-constrained placement.
+
+9. **Multi-tenant platform architecture:** Defining risk-based isolation classes and independently enforced infrastructure, identity, network and resource boundaries.
+
+10. **Desired-state management and reconciliation:** Separating authorized deployment intent, observed runtime state, drift detection and controlled remediation.
+
+11. **Runtime security and authorization architecture:** Separating applicant-controlled metadata, policy assessment, trusted records, authenticated authorization and privileged execution.
+
+12. **Operational verification architecture:** Distinguishing successful deployment, workload execution, runtime verification and application health.
+
+13. **Contract-driven platform engineering:** Developing versioned machine-readable interfaces and deterministic policy assessment across application onboarding, consumption, software delivery and runtime governance.
+
+14. **Traceability and architectural risk governance:** Connecting requirements to architectural decisions, technical contracts, identified risks, verification methods and supporting evidence.
+
+15. **Automation and negative testing:** Implementing executable offline policy demonstrators, deterministic fixtures, negative tests, regression checks and GitHub Actions validation workflows.
+
+16. **Engineering accountability:** Explicitly distinguishing architectural design, static verification, implemented capabilities and observed production behavior.
+
+The project emphasizes engineering reasoning, reviewable architectural decisions, reproducible technical evidence and documented limitations rather than product-specific demonstrations alone.
 
 ---
 
