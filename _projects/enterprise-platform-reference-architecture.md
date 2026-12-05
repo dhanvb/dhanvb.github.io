@@ -1,7 +1,7 @@
 ---
 title: "Enterprise Platform Reference Architecture"
 date: 2026-10-11
-last_modified_at: 2026-11-29
+last_modified_at: 2026-12-05
 layout: single
 classes: wide
 author_profile: false
@@ -1077,34 +1077,315 @@ These capabilities remain implementation and operational verification requiremen
 
 ---
 
-## Future Architecture Scope
+### A07: Enterprise Network Connectivity and Traffic Governance
 
-The reference architecture will continue to evolve through additional architecture, implementation and operational milestones.
+**Status: Architecture documented with an executable offline reference demonstrator. Actual validation results are maintained in the A07 validation report. Production network enforcement and effective isolation verification remain implementation requirements.**
 
-The first six architecture milestones establish a connected foundation covering platform capabilities, technology evaluation, application onboarding, resource consumption, enterprise software delivery and runtime workload governance.
+The seventh architecture milestone investigates how an enterprise should govern application connectivity after application onboarding, resource assessment, software release governance and runtime admission.
 
-Future engineering work will extend these foundations into independently implemented and operationally verified platform capabilities.
+The central architectural question is:
 
-Planned subjects include:
+**How can an enterprise establish that application workloads communicate only through independently authorized network paths while maintaining legitimate service dependencies, tenant boundaries and operational visibility?**
 
-- Enterprise identity, authentication and authorization architecture.
-- Workload identity and secrets lifecycle management.
-- Software supply-chain security and independently verified attestations.
-- Authenticated production change authorization.
-- GitOps implementation and controlled desired-state management.
-- Runtime security policy enforcement and exception governance.
-- Network, storage and tenant isolation.
-- Infrastructure placement and committed capacity enforcement.
-- Observability, service-level objectives and operational reliability.
-- Incident response and failure investigation.
-- Backup, restoration and disaster recovery.
-- Platform upgrades, maintenance and technology lifecycle management.
-- Hardware-aware placement for specialized workloads.
-- Future data processing and AI/ML infrastructure requirements.
+Successful workload execution does not independently establish authorized connectivity.
 
-The architecture will continue to distinguish documented design, executable static verification, deployed implementation and observed operational behavior.
+An application may satisfy its runtime policy while retaining excessive communication privileges.
 
-The objective is to develop a connected body of engineering evidence that demonstrates how enterprise platform requirements can be translated into governed, maintainable and operationally verifiable systems.
+For example:
+
+- A workload may reach an unrelated application's database.
+- A development workload may attempt to access production services.
+- An application may communicate with unauthorized external destinations.
+- A workload may access an unapproved DNS resolver.
+- An internal application may be exposed through an unauthorized gateway.
+- The effective network configuration may differ from the approved policy.
+
+A07 establishes network governance as an independent architectural responsibility.
+
+#### Relationship to Previous Milestones
+
+A07 extends the application declarations, release governance and runtime workload contracts established in the earlier architecture milestones.
+
+| Milestone | Architectural Responsibility |
+|---|---|
+| A03: Application Onboarding | Application identity, ownership and declared exposure |
+| A04: Platform Consumption | Resource entitlement and capacity eligibility |
+| A05: Software Delivery | Release identity and environment promotion |
+| A06: Runtime Governance | Workload admission, execution, isolation and placement |
+| A07: Network Governance | Explicit connectivity intent, ingress, egress and network verification |
+
+An eligible runtime assessment is not equivalent to authorized network communication.
+
+Network connectivity must be independently evaluated, authorized, enforced and verified.
+
+#### Explicit Default-Deny Connectivity
+
+The architecture adopts an explicit default-deny connectivity model.
+
+Application teams must declare their required communication flows.
+
+The platform must independently assess the declared flows against applicable policy.
+
+The design addresses:
+
+- Controlled application ingress.
+- Destination-specific egress.
+- East-west application communication.
+- North-south application communication.
+- Platform service connectivity.
+- Environment and tenant boundaries.
+- Governed DNS and service discovery.
+- Applicable transport security requirements.
+
+Unapproved connectivity must not be introduced as an implicit fallback.
+
+This decision is documented in **ADR-012: Explicit Default-Deny Network Connectivity**.
+
+#### Independent Network Enforcement and Verification
+
+A07 distinguishes between:
+
+1. Application connectivity intent.
+2. Advisory policy assessment.
+3. Authenticated network authorization.
+4. Enforcement configuration.
+5. Effective network restrictions.
+6. Independent connectivity verification.
+7. Network policy reconciliation.
+
+Successful configuration submission does not independently establish effective network isolation.
+
+The proposed production platform must verify both permitted and prohibited connectivity.
+
+This decision is documented in **ADR-013: Separate Network Intent, Enforcement and Verification**.
+
+#### Executable Reference Contracts
+
+A07 introduces three versioned machine-readable network contracts.
+
+**NetworkConnectivity**
+
+Defines application and workload scope, document digest bindings, requested exposure, referenced policy version and explicit connectivity flows.
+
+**NetworkPolicy**
+
+Defines the supplied reference allowlist, applicable workload scope, policy version, default-deny behavior and required connectivity declarations.
+
+**NetworkDecision**
+
+Records deterministic advisory assessment outcomes, input document digests, upstream runtime outcome and machine-readable denial reasons.
+
+The contracts use JSON Schema Draft 2020-12.
+
+The Python reference evaluator assesses selected network governance requirements and recomputes the upstream A06 runtime assessment.
+
+It does not deploy network policies or authenticate endpoint identities.
+
+#### Reference Connectivity Assessment
+
+A07 extends the existing orders-api production application.
+
+The illustrative connectivity policy includes the following flows.
+
+| Direction | Logical Peer | Protocol | Destination Port | Required |
+|---|---|---|---:|---|
+| Ingress | internal-gateway | TCP | 8080 | Yes |
+| Egress | platform-dns | UDP | 53 | Yes |
+| Egress | platform-dns | TCP | 53 | Yes |
+| Egress | inventory-api | TCP | 443 | No |
+
+Connectivity is evaluated through exact matching of direction, logical peer, transport protocol and destination port.
+
+Requested flows absent from the supplied policy are denied.
+
+Omission of required flows also produces denial.
+
+The evaluator deliberately restricts its supported application exposure model to internal applications.
+
+Public application exposure remains a separate implementation and authorization requirement.
+
+#### Architecture Diagram
+
+![Enterprise Network Governance Architecture]({{ '/assets/images/a07-network-governance.svg' | relative_url }})
+
+The diagram distinguishes the offline policy demonstrator from the proposed production network control plane and data plane.
+
+Independent authorization, trusted endpoint resolution, enforcement configuration, effective network restrictions and connectivity verification remain production implementation responsibilities.
+
+#### Negative Testing and Validation
+
+The reference validation scope includes:
+
+- Application, team, environment and workload scope consistency.
+- Onboarding and runtime workload digest binding.
+- Network policy version consistency.
+- Upstream runtime denial propagation.
+- Exact connectivity allowlist matching.
+- Unauthorized ingress rejection.
+- Unauthorized egress rejection.
+- Required DNS connectivity checks.
+- Unsupported public exposure.
+- Invalid port and protocol rejection.
+- Duplicate policy flow handling.
+- Deterministic decision generation.
+- Advisory decision schema validation.
+- Command-line outcome verification.
+- Repository artifact and evidence consistency.
+
+The architecture defines sixteen requirements and documents sixteen architectural risks.
+
+Ten requirements have selected static verification methods.
+
+Six require future implementation or operational verification.
+
+Actual execution results are maintained in the A07 validation report.
+
+#### Repository Evidence
+
+| Artifact | Purpose |
+|---|---|
+| [ARC-011: Enterprise Network Governance](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/architecture/11-enterprise-network-governance.md) | Defines network governance principles, requirements and responsibility boundaries |
+| [HLD-006: Governed Network Platform](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/hld/HLD-006-network-platform.md) | Defines logical network components, trust boundaries and failure behavior |
+| [LLD-001: Network Policy Evaluator](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/lld/LLD-001-network-policy-evaluator.md) | Defines executable evaluation interfaces, algorithms and decision behavior |
+| [ADR-012: Default-Deny Connectivity](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-012-default-deny-connectivity.md) | Establishes explicit application connectivity governance |
+| [ADR-013: Independent Enforcement and Verification](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-013-network-enforcement-and-verification.md) | Separates network intent, authorization, enforcement and verification |
+| [Network Architecture Diagram](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/assets/diagrams/svg/08-network-governance.svg) | Visualizes network governance responsibilities |
+| [Connectivity Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/connectivity.schema.json) | Defines requested application connectivity |
+| [Network Policy Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/policy.schema.json) | Defines supplied reference policy constraints |
+| [Advisory Decision Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/decision.schema.json) | Defines machine-readable advisory outcomes |
+| [Python Evaluator](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/evaluate.py) | Implements selected deterministic connectivity assessment rules |
+| [Contract Documentation](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/README.md) | Documents execution instructions, contracts and evidence limitations |
+| [Production Connectivity Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/examples/production-connectivity.json) | Demonstrates illustrative application connectivity |
+| [Production Policy Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/examples/production-policy.json) | Demonstrates scoped default-deny policy |
+| [Eligible Decision Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/examples/eligible-decision.json) | Demonstrates eligible reference connectivity |
+| [Denied Decision Fixture](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/examples/denied-decision.json) | Demonstrates unapproved connectivity denial |
+| [Network Contract Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/network/test_network.py) | Exercises positive and negative reference policy scenarios |
+| [Requirements Traceability](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/network-traceability.csv) | Connects sixteen architectural requirements to verification methods |
+| [Network Risk Register](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/network-risk-register.csv) | Records sixteen network governance risks and proposed mitigations |
+| [Repository Validation Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/tests/test_a07.py) | Checks repository artifacts and evidence consistency |
+| [Validation Report](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/reports/A07-validation.md) | Records actual validation scope, results and limitations |
+| [GitHub Actions Workflow](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/.github/workflows/a07-validation.yml) | Defines automated contract and architecture regression validation |
+| [A07 Evidence Index](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A07.md) | Consolidates supporting architecture and executable reference evidence |
+
+#### Evidence Boundary
+
+A07 demonstrates:
+
+- Documented network governance architecture.
+- Explicit default-deny connectivity design.
+- Versioned network contracts.
+- Application and workload connectivity binding.
+- Selected executable offline policy assessment.
+- Positive and negative test scenarios.
+- Deterministic advisory decision generation.
+- Architecture requirements traceability.
+- Network risk governance.
+
+It does not demonstrate:
+
+- Actual packet filtering.
+- Deployed network policy enforcement.
+- Verified cross-tenant network isolation.
+- Trusted endpoint catalog integration.
+- Authenticated production network authorization.
+- Verified transport encryption.
+- Authenticated workload communication.
+- Production policy reconciliation.
+- Observed network performance or availability.
+
+These remain implementation and operational verification requirements.
+
+#### Technical Article
+
+[Designing a Governed Enterprise Network Platform: Beyond Ingress and Network Policies]({{ '/posts/designing-a-governed-enterprise-network-platform/' | relative_url }})
+
+---
+
+## Project Roadmap: Architecture, Implementation and Operations
+
+The project is organized into three connected engineering phases.
+
+### Phase 1: Architecture
+
+The Architecture series consists of eight milestones.
+
+| Milestone | Architectural Responsibility | Status |
+|---|---|---|
+| A01 | Enterprise Platform Foundation and Design Principles | Published |
+| A02 | Capability-Driven Technology Evaluation | Published |
+| A03 | Application Onboarding Contracts | Published |
+| A04 | Platform Consumption and Capacity Governance | Published |
+| A05 | Enterprise Software Delivery and Release Governance | Published |
+| A06 | Runtime Workload Governance and Orchestration | Published |
+| A07 | Enterprise Network Connectivity and Traffic Governance | Published |
+| A08 | Architecture Consolidation and Implementation Readiness | Planned |
+
+A08 will conclude the Architecture series.
+
+The final milestone will consolidate remaining cross-cutting platform requirements, architectural dependencies, unresolved risks and implementation acceptance criteria.
+
+The project will not extend the architecture publication series indefinitely.
+
+Detailed component-level design decisions will be developed alongside concrete implementation activities when required.
+
+### Phase 2: Implementation
+
+Following A08, the project will transition into the Implementation series.
+
+The objective is to translate documented architectural requirements into working, repeatable and independently verifiable platform capabilities.
+
+The implementation scope will address:
+
+- Infrastructure provisioning and configuration automation.
+- Runtime platform establishment.
+- Tenant and environment isolation.
+- Network policy enforcement.
+- Ingress, DNS and transport security.
+- Identity, authorization and secrets management.
+- Persistent storage and data protection.
+- Software delivery and GitOps integration.
+- Application onboarding automation.
+- Resource entitlement and capacity enforcement.
+- Observability and operational visibility.
+- Integration and end-to-end verification.
+
+The implementation series will produce deployable configurations, automation, source code, execution evidence and observed test results.
+
+Technology choices will be evaluated against the requirements established during the Architecture series.
+
+### Phase 3: Operations
+
+The Operations series will examine how the implemented platform behaves throughout its operational lifecycle.
+
+The intended scope includes:
+
+- Monitoring and service-level measurements.
+- Incident investigation and troubleshooting.
+- Infrastructure and application failure exercises.
+- Network connectivity failure investigation.
+- Capacity and performance assessment.
+- Backup and restoration verification.
+- Disaster recovery.
+- Platform maintenance and upgrades.
+- Security incident response.
+- Operational runbooks and recovery procedures.
+
+### Engineering Evidence Principles
+
+The project distinguishes between four levels of engineering evidence.
+
+| Evidence Type | What It Establishes |
+|---|---|
+| Architecture documentation | Defined requirements, responsibilities and design decisions |
+| Executable static verification | Selected contract, policy and configuration properties |
+| Implementation evidence | Working components and effective enforcement within an implemented environment |
+| Operational evidence | Observed behavior during normal operation, failures, maintenance and recovery |
+
+A documented architecture is not an implemented platform.
+
+A passing static validation suite is not proof of production behavior.
+
+The purpose of completing the Architecture series is to establish a stable engineering foundation from which practical implementation and operational verification can proceed.
 
 ---
 
@@ -1136,13 +1417,19 @@ The project demonstrates architectural reasoning and executable reference engine
 
 12. **Operational verification architecture:** Distinguishing successful deployment, workload execution, runtime verification and application health.
 
-13. **Contract-driven platform engineering:** Developing versioned machine-readable interfaces and deterministic policy assessment across application onboarding, consumption, software delivery and runtime governance.
+13. **Contract-driven platform engineering:** Developing versioned machine-readable interfaces and deterministic policy assessment across application onboarding, consumption, software delivery, runtime governance and network connectivity.
 
 14. **Traceability and architectural risk governance:** Connecting requirements to architectural decisions, technical contracts, identified risks, verification methods and supporting evidence.
 
 15. **Automation and negative testing:** Implementing executable offline policy demonstrators, deterministic fixtures, negative tests, regression checks and GitHub Actions validation workflows.
 
 16. **Engineering accountability:** Explicitly distinguishing architectural design, static verification, implemented capabilities and observed production behavior.
+
+17. **Enterprise network architecture:** Designing governed ingress, egress, service discovery, application connectivity, environment boundaries and tenant isolation independently of individual network products.
+
+18. **Network policy engineering:** Establishing versioned connectivity contracts, scoped default-deny policies, explicit dependency declarations, exact flow matching and deterministic advisory network assessments.
+
+19. **Network security verification architecture:** Separating network connectivity intent, authenticated authorization, effective enforcement, workload authentication, transport protection and independently observed network behavior.
 
 The project emphasizes engineering reasoning, reviewable architectural decisions, reproducible technical evidence and documented limitations rather than product-specific demonstrations alone.
 

@@ -135,21 +135,68 @@ The engineering evidence includes:
 - Operational procedures and troubleshooting
 - Known limitations, risks, and implementation boundaries
 
+---
+
 ### Featured Project: Enterprise Platform Reference Architecture
 
-The published architecture milestones include:
+An independent engineering project exploring how to design, implement and operate a governed enterprise application platform for microservices workloads.
 
-**A01:** Long-lived enterprise platform architecture and design principles  
-**A02:** Capability-driven platform requirements and technology evaluation  
-**A03:** Declarative application onboarding contracts and platform governance  
-**A04:** Resource admission, team entitlements and capacity governance  
-**A05:** Immutable software release identity, environment promotion and deployment authorization boundaries
+The project follows three connected engineering phases:
 
-Together, these milestones establish a connected architectural model covering platform capabilities, application onboarding, resource consumption and governed software delivery.
+**Architecture → Implementation → Operations**
 
-The project includes technical specifications, high-level designs, architecture decision records, machine-readable contracts, Python reference implementations, negative tests, requirements traceability and supporting validation evidence.
+#### Architecture Series
 
-The current milestones primarily demonstrate architecture and offline validation. Production authorization, delivery-controller integration and operational behavior are separate implementation milestones.
+| Milestone | Architecture Focus |
+|---|---|
+| A01 | Long-lived enterprise platform architecture and design principles |
+| A02 | Capability-driven platform requirements and technology evaluation |
+| A03 | Declarative application onboarding contracts |
+| A04 | Resource admission, team entitlements and capacity governance |
+| A05 | Immutable software releases, environment promotion and authorization boundaries |
+| A06 | Runtime workload admission, isolation, placement and reconciliation |
+| A07 | Enterprise network connectivity, traffic governance and verification |
+| A08 | Architecture consolidation and implementation readiness — Planned |
+
+Together, these milestones establish a connected architectural model covering enterprise platform capabilities, application onboarding, resource consumption, governed software delivery, runtime execution and network connectivity.
+
+The project includes:
+
+- Architecture specifications and high-level designs.
+- Low-level technical designs.
+- Architecture Decision Records.
+- Editable architecture diagrams.
+- Machine-readable technical contracts.
+- Python reference implementations.
+- Positive and negative validation tests.
+- Requirements traceability.
+- Architectural risk registers.
+- Automated regression validation.
+- Supporting engineering evidence.
+
+The current milestones primarily demonstrate architecture and selected executable static verification.
+
+Production enforcement, infrastructure automation, integration testing and observed operational behavior are separate engineering responsibilities.
+
+The Architecture series will conclude with A08.
+
+The project will then transition into the Implementation series, translating the established architectural requirements into working infrastructure, platform components, automation and independently verified controls.
+
+#### Latest Architecture Case Study
+
+**A07: Designing a Governed Enterprise Network Platform**
+
+Exploring how enterprises can govern application ingress, egress, dependency access, tenant isolation and network verification beyond the configuration of individual networking products.
+
+[Read the A07 Network Governance Case Study]({{ '/posts/designing-a-governed-enterprise-network-platform/' | relative_url }})
+
+[Read the A06 Runtime Governance Case Study]({{ '/posts/designing-a-governed-runtime-platform/' | relative_url }})
+
+[Explore the Complete Enterprise Platform Reference Architecture]({{ '/projects/enterprise-platform-reference-architecture/' | relative_url }})
+
+[Explore the Supporting GitHub Repository](https://github.com/dhanvb/enterprise-platform-reference-architecture)
+
+[View All Engineering Projects]({{ '/projects/' | relative_url }})
 
 [Explore the Enterprise Platform Reference Architecture](/projects/enterprise-platform-reference-architecture/)
 
