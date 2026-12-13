@@ -156,9 +156,13 @@ The project follows three connected engineering phases:
 | A05 | Immutable software releases, environment promotion and authorization boundaries |
 | A06 | Runtime workload admission, isolation, placement and reconciliation |
 | A07 | Enterprise network connectivity, traffic governance and verification |
-| A08 | Architecture consolidation and implementation readiness — Planned |
+| A08 | Architecture consolidation and implementation readiness |
 
-Together, these milestones establish a connected architectural model covering enterprise platform capabilities, application onboarding, resource consumption, governed software delivery, runtime execution and network connectivity.
+Together, these eight milestones establish a connected
+enterprise platform architecture covering application
+onboarding, resource consumption, software delivery,
+runtime execution, network connectivity, operational
+requirements and measurable implementation acceptance.
 
 The project includes:
 
@@ -178,15 +182,36 @@ The current milestones primarily demonstrate architecture and selected executabl
 
 Production enforcement, infrastructure automation, integration testing and observed operational behavior are separate engineering responsibilities.
 
-The Architecture series will conclude with A08.
+**Architecture series completed — A01 through A08.**
 
-The project will then transition into the Implementation series, translating the established architectural requirements into working infrastructure, platform components, automation and independently verified controls.
+The completed reference architecture includes 16 enterprise
+requirements mapped to implementation verification exercises,
+versioned technical contracts, architecture decisions,
+executable reference assessments and automated regression
+validation.
+
+The Implementation series will translate these requirements
+into working infrastructure, platform automation, integration
+tests, failure and recovery exercises, benchmarks and
+measurable operational outcomes.
+
+[Explore the Final Architecture Evidence](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A08.md)
 
 #### Latest Architecture Case Study
 
-**A07: Designing a Governed Enterprise Network Platform**
+**A08: From Enterprise Platform Architecture to Implementation**
 
-Exploring how enterprises can govern application ingress, egress, dependency access, tenant isolation and network verification beyond the configuration of individual networking products.
+How can an enterprise determine whether its platform
+architecture is ready to implement?
+
+The final architecture case study examines cross-domain
+contract consistency, implementation acceptance criteria,
+operational readiness, recovery objectives, performance
+measurements and engineering evidence.
+
+[Read the Final Architecture Case Study]({{ '/posts/from-enterprise-platform-architecture-to-implementation/' | relative_url }})
+
+#### Previous Architecture Case Studies
 
 [Read the A07 Network Governance Case Study]({{ '/posts/designing-a-governed-enterprise-network-platform/' | relative_url }})
 

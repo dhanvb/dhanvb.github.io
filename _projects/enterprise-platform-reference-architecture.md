@@ -1301,6 +1301,130 @@ These remain implementation and operational verification requirements.
 
 ---
 
+### A08: Architecture Consolidation and Implementation Readiness
+
+**Status: Architecture baseline completed. Implementation and operational verification remain separate engineering responsibilities.**
+
+#### Business and Architectural Problem
+
+An enterprise may successfully implement individual infrastructure
+components while failing to satisfy its complete business,
+security and operational requirements.
+
+Application onboarding, infrastructure capacity, software
+delivery, runtime execution and networking must remain
+consistent across the application lifecycle.
+
+A08 consolidates these responsibilities and establishes
+measurable implementation acceptance criteria.
+
+#### Consolidated Architecture
+
+The final architecture milestone establishes relationships
+between:
+
+- Enterprise platform requirements.
+- Application onboarding contracts.
+- Resource consumption and allocation.
+- Software delivery and release governance.
+- Runtime workload governance.
+- Network connectivity governance.
+- Operational readiness.
+- Implementation verification.
+- Engineering evidence.
+- Unresolved implementation risks.
+
+#### Architecture Replay
+
+![Architecture Replay]({{ '/assets/images/a08-architecture-readiness.svg' | relative_url }})
+
+The executable architecture replay reuses the existing
+orders-api application.
+
+It recalculates the reference capacity, delivery, runtime
+and network assessments.
+
+Selected cross-domain relationships are independently checked.
+
+The evaluator also compares recalculated decisions with
+committed reference examples.
+
+A successful assessment produces an advisory consistency
+report.
+
+It cannot grant deployment authorization.
+
+#### Implementation Acceptance
+
+The original enterprise architecture contains 16 functional,
+non-functional, security and operational requirements.
+
+A08 maps each requirement to a responsible role, practical
+verification exercise and expected engineering evidence.
+
+| Domain | Verification responsibility |
+|---|---|
+| Application ownership | Authorized access and administrative boundaries |
+| Environment separation | Restricted production operations |
+| Software delivery | Repeatable deployment and artifact provenance |
+| Runtime | Resource enforcement and workload isolation |
+| Network | Permitted and prohibited connectivity |
+| Availability | Component interruption and service behavior |
+| Recovery | Restoration duration and data integrity |
+| Observability | Failure detection and alert delivery |
+| Maintenance | Upgrade and rollback verification |
+| Cost | Comparable operating cost calculations |
+
+#### Engineering Evidence Classification
+
+| Level | Evidence |
+|---|---|
+| E0 | Documented architecture |
+| E1 | Executed static verification |
+| E2 | Deployed implementation |
+| E3 | Integrated component verification |
+| E4 | Observed failure and recovery behavior |
+| E5 | Observed production behavior |
+
+This classification is specific to the reference project.
+
+The Architecture series establishes documented requirements
+and selected executable static verification.
+
+#### Supporting Technical Evidence
+
+| Artifact | Engineering purpose |
+|---|---|
+| [ARC-012](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/architecture/12-architecture-consolidation.md) | Consolidated architecture |
+| [HLD-007](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/hld/HLD-007-integrated-platform.md) | Integrated platform responsibilities |
+| [LLD-002](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/lld/LLD-002-architecture-replay.md) | Architecture replay design |
+| [ADR-014](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-014-evidence-based-acceptance.md) | Evidence-based acceptance |
+| [ADR-015](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/adr/ADR-015-independent-production-readiness.md) | Independent production readiness |
+| [Acceptance Matrix](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/implementation-acceptance.csv) | Original requirement verification |
+| [Risk Register](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/implementation-risk-register.csv) | Unresolved implementation risks |
+| [Operational Acceptance](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/docs/decisions/operational-acceptance.md) | Measurement and recovery objectives |
+| [Replay Contract](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/readiness/README.md) | Machine-readable interface |
+| [Python Evaluator](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/contracts/readiness/evaluate.py) | Cross-domain reference replay |
+| [Validation Tests](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/tests/test_a08.py) | Positive and negative validation |
+| [Validation Report](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/validation/reports/A08-validation.md) | Recorded execution results |
+| [GitHub Actions](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/.github/workflows/a08-validation.yml) | Automated regression validation |
+| [A08 Evidence Index](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A08.md) | Consolidated engineering evidence |
+
+#### Architecture Series Conclusion
+
+A08 concludes the eight-part Enterprise Platform Reference
+Architecture series.
+
+The resulting architecture provides a requirements baseline
+for practical implementation, integration validation,
+benchmarking and operational verification.
+
+#### Related Article
+
+[From Enterprise Platform Architecture to Implementation: Defining Acceptance Criteria, Engineering Evidence and Operational Readiness]({{ '/posts/from-enterprise-platform-architecture-to-implementation/' | relative_url }})
+
+---
+
 ## Project Roadmap: Architecture, Implementation and Operations
 
 The project is organized into three connected engineering phases.
@@ -1318,19 +1442,35 @@ The Architecture series consists of eight milestones.
 | A05 | Enterprise Software Delivery and Release Governance | Published |
 | A06 | Runtime Workload Governance and Orchestration | Published |
 | A07 | Enterprise Network Connectivity and Traffic Governance | Published |
-| A08 | Architecture Consolidation and Implementation Readiness | Planned |
+| A08 | Architecture Consolidation and Implementation Readiness | Published |
 
-A08 will conclude the Architecture series.
+The Architecture series concluded with A08.
 
-The final milestone will consolidate remaining cross-cutting platform requirements, architectural dependencies, unresolved risks and implementation acceptance criteria.
+The completed architecture establishes a technology-neutral
+reference covering enterprise platform capabilities,
+application onboarding, capacity governance, software
+delivery, runtime execution, network connectivity and
+implementation acceptance.
 
-The project will not extend the architecture publication series indefinitely.
+The final milestone maps the original enterprise requirements
+to practical engineering verification exercises and identifies
+unresolved implementation risks.
 
-Detailed component-level design decisions will be developed alongside concrete implementation activities when required.
+Detailed component-level design decisions will accompany
+the relevant implementation activities.
+
+[Review the Final Architecture Evidence](https://github.com/dhanvb/enterprise-platform-reference-architecture/blob/main/evidence/A08.md)
 
 ### Phase 2: Implementation
 
-Following A08, the project will transition into the Implementation series.
+The Implementation series is the next engineering phase
+of this project.
+
+Each implementation will reference the applicable
+architecture requirements and provide reproducible
+configuration, execution procedures, validation results,
+failure scenarios, recovery instructions and measured
+engineering outcomes.
 
 The objective is to translate documented architectural requirements into working, repeatable and independently verifiable platform capabilities.
 
@@ -1430,6 +1570,16 @@ The project demonstrates architectural reasoning and executable reference engine
 18. **Network policy engineering:** Establishing versioned connectivity contracts, scoped default-deny policies, explicit dependency declarations, exact flow matching and deterministic advisory network assessments.
 
 19. **Network security verification architecture:** Separating network connectivity intent, authenticated authorization, effective enforcement, workload authentication, transport protection and independently observed network behavior.
+
+20. **Architecture consolidation:** Establishing relationships between enterprise requirements, application contracts, software delivery, runtime execution and network governance.
+
+21. **Implementation acceptance engineering:** Translating architectural requirements into practical verification exercises, responsible roles and expected engineering evidence.
+
+22. **Operational readiness design:** Defining availability indicators, recovery objectives, performance measurements, observability requirements and maintenance responsibilities.
+
+23. **Cross-domain contract validation:** Recalculating reference assessments and identifying inconsistent application, artifact, configuration and workload relationships.
+
+24. **Engineering evidence management:** Distinguishing architectural documentation, static verification, deployed implementations, integrated testing, recovery exercises and production observations.
 
 The project emphasizes engineering reasoning, reviewable architectural decisions, reproducible technical evidence and documented limitations rather than product-specific demonstrations alone.
 
